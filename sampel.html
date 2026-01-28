@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contoh Pendapatan per Bulan</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>Pendapatan per Bulan</h2>
+<canvas id="lineChart" width="600" height="300"></canvas>
+
+<script>
+// ===== DUMMY DATA TRANSAKSI =====
+const transaksi = [
+  { id:1, produk_id:5, qty:2, subtotal:200000, tanggal:"2026-01-05" },
+  { id:2, produk_id:3, qty:1, subtotal:50000, tanggal:"2026-01-15" },
+  { id:3, produk_id:2, qty:3, subtotal:150000, tanggal:"2026-02-03" },
+  { id:4, produk_id:4, qty:1, subtotal:70000, tanggal:"2026-02-20" },
+  { id:5, produk_id:1, qty:5, subtotal:250000, tanggal:"2026-03-10" }
+];
+
+// ===== ARRAY UNTUK MENAMPUNG PENDAPATAN PER BULAN =====
+const pendapatanPerBulan = Array(12).fill(0); // 0=Jan, 11=Des
+
+// ===== LOOP TRANSAKSI =====
+transaksi.forEach(item => {
+  if(!item.tanggal || !item.subtotal) return;
+
+  const tgl = new Date(item.tanggal);
+  if(isNaN(tgl)) return;
+
+  const bulan = tgl.getMonth(); // 0=Jan
+  pendapatanPerBulan[bulan] += Number(item.subtotal);
+});
+
+// ===== CEK ARRAY =====
+console.log(pendapatanPerBulan);
+// Contoh output: [250000, 220000, 250000, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+// ===== LINE CHART =====
+const ctx = document.getElementById('lineChart').getContext('2d');
+const lineChart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels:['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGUST','SEPT','OKT','NOV','DES'],
+    datasets:[{
+      label:'Pendapatan',
+      data: pendapatanPerBulan,
+      fill:true,
+      backgroundColor:'rgba(0,176,255,0.2)',
+      borderColor:'#1a73e8',
+      borderWidth:2,
+      pointRadius:5,
+      pointBackgroundColor:'#fff',
+      pointBorderColor:'#1a73e8'
+    }]
+  },
+  options:{
+    responsive:true,
+    scales:{
+      y:{ ticks:{ callback: v=>`Rp ${v.toLocaleString()}` } },
+      x:{}
+    }
+  }
+});
+</script>
+
+</body>
+</html>

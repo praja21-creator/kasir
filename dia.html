@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Statistik</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f2f2f2;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 90px;
+      background: #eaeaea;
+      border-radius: 0 30px 30px 0;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 30px;
+    }
+
+    .left {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: 25px;
+    }
+
+    /* BADGE */
+    .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 18px;
+  background: linear-gradient(135deg,#6bdc6b,#2bbf2b);
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 8px 20px rgba(0,0,0,.15);
+
+  width: fit-content;     /* 🔑 INI KUNCINYA */
+  white-space: nowrap;    /* biar teks ga melebar */
+}
+
+    /* CARD */
+    .card {
+      background: #f6f4f2;
+      border-radius: 26px;
+      box-shadow: 0 20px 35px rgba(0,0,0,.18);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 24px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .blue { background: linear-gradient(135deg,#00b0ff,#1a3dbb); }
+    .orange { background: linear-gradient(135deg,#ffc107,#ff7a00); }
+    .green { background: linear-gradient(135deg,#4caf50,#2e7d32); }
+
+    .card-body { padding: 24px; }
+
+    /* STAT CHART */
+    .chart-box { height: 260px; position: relative; }
+
+    .chart-wrapper {
+      height: 100%;
+      position: relative;
+    }
+
+    .chart-info {
+      position: absolute;
+      top: 20px;
+      left: 30px;
+      z-index: 2;
+    }
+
+    .chart-info h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .chart-info .income {
+      margin: 6px 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a3dbb;
+    }
+
+    .chart-info .trend {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .trend.up { color: #2e7d32; }
+    .trend.down { color: #c62828; }
+
+    /* SMALL STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .stat-value { font-size: 32px; font-weight: 700; color: #666; }
+    .stat-note { font-size: 13px; color: #777; }
+
+    /* DONUT */
+    .donut {
+      
+      grid-template-columns: 300px 1fr;
+      align-items: center;
+      padding-left: 40px;
+      display: flex;  
+      gap: 20px;
+    }
+
+    .donut-chart {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .donut-chart canvas {
+      max-width: 120px;
+      max-height: 120px;
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .legend div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .legend div { margin-bottom: 12px; font-weight: 600; color: #666; }
+
+    /* RIGHT LIST */
+    .list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* 🔒 KUNCI: pendekin cuma baris paling bawah */
+.left > .stats:last-child {
+  align-items: stretch;
+}
+
+.left > .stats:last-child .card {
+  height: 240px;   /* UBAH ANGKA INI SESUKA KAMU */
+}
+.left > .stats:last-child .card .card-body {
+  height: calc(100% - 56px); /* tinggi header */
+  overflow: hidden;
+}
+  
+.list .card-body {
+  flex: 1;
+  overflow-y: auto;
+}
+/* TERLARIS TABLE STYLE */
+.list-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.list-table thead th {
+  text-align: left;
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #777;
+  border-bottom: 1px solid #ddd;
+}
+
+.list-table tbody tr {
+  transition: background .2s ease;
+}
+
+.list-table tbody tr:hover {
+  background: rgba(0,0,0,.03);
+}
+
+.list-table td {
+  padding: 14px 18px;
+  font-weight: 600;
+  color: #555;
+  border-bottom: 1px solid #eee;
+}
+.list {
+  height: auto;
+}
+
+.list .card-body {
+  flex: unset;
+}
+/* TERLARIS STYLE MIRIP CONTOH */
+.list-items {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-items .item {
+  padding: 16px 24px;
+  font-weight: 700;
+  color: #777;
+  border-bottom: 1px solid #d9d9d9;
+  letter-spacing: .3px;
+}
+
+.list-items .item:last-child {
+  border-bottom: none;
+}
+
+
+
+    @media(max-width: 1024px){
+      .main { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .donut { grid-template-columns: 1fr; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar"></div>
+
+  <div class="main">
+
+  <!-- LEFT COLUMN -->
+  <div class="left">
+
+    <span class="badge">Statistik</span>
+
+    <!-- LINE CHART -->
+    <div class="card">
+      <div class="card-header blue"></div>
+      <div class="card-body chart-box">
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <!-- BULAN INI & KEMARIN -->
+    <div class="stats">
+      <div class="card">
+        <div class="card-header orange">Bulan ini</div>
+        <div class="card-body">
+          <div class="stat-value">+ Rp2,25k</div>
+          <hr />
+          <div class="stat-note">▲ 0,5% dari bulan kemarin</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header green">Bulan kemarin</div>
+        <div class="card-body">
+          <div class="stat-value">Rp20,9k</div>
+          <hr />
+          <div class="stat-note">▼ 0,5% dari bulan sekarang</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TERJUAL & CARD BARU -->
+    <div class="stats">
+      <div class="card">
+        <div class="card-header blue">Terjual</div>
+        <div class="card-body donut">
+          <canvas id="donutChart"></canvas>
+          <div class="legend">
+            <div>■ SEPEDA (50%)</div>
+            <div>■ SERVICE (28%)</div>
+            <div>■ JUAL (22%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header orange">Card Baru</div>
+        <div class="card-body">
+          
+          <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+      <span class="stat-note">Transaksi baru</span>
+      <span class="stat-note">2 menit</span>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+      <span class="stat-note">Produk ditambahkan</span>
+      <span class="stat-note">10 menit</span>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+      <span class="stat-note">Service selesai</span>
+      <span class="stat-note">30 menit</span>
+    </div>
+
+    <div style="display:flex; justify-content:space-between;">
+      <span class="stat-note">Stok diperbarui</span>
+      <span class="stat-note">1 jam</span>
+    </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN (TERLARIS) -->
+  <div class="card list">
+  <div class="card-header orange">Terlaris</div>
+  <div class="card-body list-items">
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+    <div class="item">MTB POLYGON</div>
+  </div>
+</div>
+
+<script>
+new Chart(document.getElementById('lineChart'),{
+  type:'line',
+  data:{
+    labels:['07 AM','08 AM','09 AM','10 AM','11 AM','12 PM','01 PM'],
+    datasets:[{
+      label:'Incomes',
+      data:[150,350,220,580,540,780,720],
+      fill:true,
+      tension:.4,
+      backgroundColor:'rgba(0,176,255,.25)',
+      borderColor:'#1a73e8',
+      borderWidth:3,
+      pointRadius:5,
+      pointHoverRadius:7,
+      pointBackgroundColor:'#fff',
+      pointBorderWidth:3,
+      pointBorderColor:'#1a73e8'
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#fff',
+        titleColor:'#333',
+        bodyColor:'#1a73e8',
+        borderColor:'#ddd',
+        borderWidth:1,
+        padding:12,
+        displayColors:false,
+        callbacks:{
+          label:(ctx)=>` $${ctx.parsed.y.toFixed(2)}`
+        }
+      }
+    },
+    scales:{
+      x:{
+        grid:{display:false},
+        ticks:{color:'#999',font:{weight:'600'}}
+      },
+      y:{
+        grid:{color:'rgba(0,0,0,.05)'},
+        ticks:{color:'#999',callback:v=>`$${v}`}
+      }
+    }
+  }
+});
+
+new Chart(document.getElementById('donutChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Sepeda','Service','Jual'],
+    datasets:[{data:[50,28,22],backgroundColor:['#00b0ff','#ff7a00','#4caf50'],borderWidth:0}]
+  },
+  options:{cutout:'65%',plugins:{legend:{display:false}}}
+});
+</script>
+
+</body>
+</html>
